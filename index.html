@@ -418,6 +418,14 @@ dialog.lap-dlg{max-width:min(1500px,calc(100% - 24px));width:calc(100% - 24px);m
   details.dq>*{display:block}
   .sec-break{break-before:page}
 }
+/* ---- Kartu yang bisa diciutkan ---- */
+.ciut-btn{white-space:nowrap;font-size:13px;font-weight:600;padding:5px 12px}
+.card.ciut .card-h{margin-bottom:0}
+@media screen{
+  .card.ciut > :not(.card-h){display:none!important}
+  .card.ciut .ciut-hide{display:none!important}
+}
+@media print{.ciut-btn{display:none!important}}
 /* ==== Komposisi palet 55 · 35 · 10 (mode terang) ====
    Butter Yellow #FFFACD ±55%  : kartu, panel, isi tabel
    Charcoal Grey #36454F ±35%  : latar halaman, pita judul, kepala tabel, teks
@@ -758,8 +766,22 @@ const st = {
   data: null, cat: null, sumber: "", waktu: null,
   f: { induk:"", skpd:"", jenis:"" },
   skpdSort: "pagu", skpdAll: false, jenisSort: "pagu", hmMetric: "real", pieMetric: "pagu",
-  q: "", sortKey: "pagu", sortDir: -1, page: 0, pageSize: 25
+  q: "", sortKey: "pagu", sortDir: -1, page: 0, pageSize: 25,
+  ciut: (()=>{ try{ return Object.assign({matriks:true, rincian:true}, JSON.parse(localStorage.getItem("tkd_ciut")||"{}")); }catch(e){ return {matriks:true, rincian:true}; } })()
 };
+/* Kartu yang bisa diciutkan (minimize). Bawaan: diciutkan; pilihan pengguna disimpan di perangkat. */
+function kelasCiut(k){ return st.ciut[k] && !st.printing ? " ciut" : ""; }
+function tombolCiut(k){
+  const c = !!st.ciut[k] && !st.printing;
+  return `<button class="btn ciut-btn" type="button" data-ciut="${k}" aria-expanded="${!c}" title="${c?"Tampilkan":"Ciutkan"}">${c?"▸ Tampilkan":"▾ Ciutkan"}</button>`;
+}
+function setCiut(k, v){
+  st.ciut[k] = v; try{ localStorage.setItem("tkd_ciut", JSON.stringify(st.ciut)); }catch(e){}
+  const sec = app.querySelector(`[data-sec="${k}"]`); if (!sec) return;
+  sec.classList.toggle("ciut", v);
+  const b = sec.querySelector(".ciut-btn");
+  if (b){ b.setAttribute("aria-expanded", String(!v)); b.title = v ? "Tampilkan" : "Ciutkan"; b.textContent = v ? "▸ Tampilkan" : "▾ Ciutkan"; }
+}
 
 /* ---------- Agregasi ---------- */
 function filtered(except){
@@ -1076,14 +1098,14 @@ function cardMatrix(){
   const T = {pagu:sum(D,"pagu"), real:sum(D,"real")};
   body += `<tr><td class="rowh tot">Total</td>${jenisG.map(j=>`<td class="tot">${show(j)}</td>`).join("")}<td class="tot">${show(T)}</td></tr>`;
   const scl = `<div class="scale">${m==="pct"?"0%":"Kecil"} ${[1,2,3,4,5,6].map(i=>`<i style="background:var(--seq-${i})"></i>`).join("")} ${m==="pct"?"100%":"Besar"}</div>`;
-  return `<section class="card" data-sec="matriks"><div class="card-h"><h2>REALISASI TKD TAMBAHAN Per Jenis Belanja SKPD</h2>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">${seg("hmMetric", m, [["real","Realisasi (Rp)"],["pagu","Pagu (Rp)"],["pct","% Realisasi"]])}${scl}</div></div>
+  return `<section class="card${kelasCiut("matriks")}" data-sec="matriks"><div class="card-h"><h2>REALISASI TKD TAMBAHAN Per Jenis Belanja SKPD</h2>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="ciut-hide" style="display:contents">${seg("hmMetric", m, [["real","Realisasi (Rp)"],["pagu","Pagu (Rp)"],["pct","% Realisasi"]])}${scl}</span>${tombolCiut("matriks")}</div></div>
     <div class="hint" style="margin-bottom:8px">Nilai dalam ${m==="pct"?"persen realisasi terhadap pagu":"Rupiah (Rb = ribu, Jt = juta, M = miliar)"}. Arahkan kursor ke sel untuk rincian, klik sel untuk memfilter.</div>
     <div class="scroll" style="max-height:${st.printing?"none":"620px"}"><table class="hm"><thead>${head}</thead><tbody>${body}</tbody></table></div></section>`;
 }
 
 function cardDetail(){
-  return `<section class="card" data-sec="rincian"><div class="card-h"><h2>Rincian Belanja</h2><span class="hint" id="dCount"></span></div>
+  return `<section class="card${kelasCiut("rincian")}" data-sec="rincian"><div class="card-h"><h2>Rincian Belanja</h2><div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span class="hint" id="dCount"></span>${tombolCiut("rincian")}</div></div>
     <div class="dtools"><input id="q" type="search" placeholder="Cari SKPD, sub kegiatan, rekening, kode, nomor SP2D…" value="${esc(st.q)}" aria-label="Cari rincian">
     <button class="btn" type="button" data-act="csv">Unduh CSV</button></div>
     <div class="scroll dtbl"><table class="tbl" id="dt"><thead><tr>
@@ -1156,10 +1178,11 @@ function bindCards(){
   app.querySelectorAll(".rose-p").forEach(el=> el.addEventListener("click", ()=> setFilter(el.dataset.type, el.dataset.key)));
   app.querySelectorAll("[data-pie]").forEach(el=> el.addEventListener("click", ()=> setFilter("induk", el.dataset.pie)));
   app.querySelectorAll(".hm td.c").forEach(el=> el.addEventListener("click", ()=>{
-    st.f.skpd = el.dataset.skpd; st.f.jenis = el.dataset.jenis; st.page=0; syncSelects(); render();
+    st.f.skpd = el.dataset.skpd; st.f.jenis = el.dataset.jenis; st.page=0; st.ciut.rincian = false; setCiut("rincian", false); syncSelects(); render();
     document.getElementById("dt").scrollIntoView({behavior:"smooth",block:"start"});
   }));
   app.querySelectorAll("[data-seg]").forEach(b=> b.addEventListener("click", ()=>{ st[b.dataset.seg] = b.dataset.val; render(); }));
+  app.querySelectorAll("[data-ciut]").forEach(b=> b.addEventListener("click", ()=> setCiut(b.dataset.ciut, !st.ciut[b.dataset.ciut])));
   const q = document.getElementById("q");
   let t; q.addEventListener("input", ()=>{ clearTimeout(t); t = setTimeout(()=>{ st.q = q.value; st.page = 0; renderDetail(); }, 150); });
   app.querySelectorAll("#dt th[data-sort]").forEach(th=> th.addEventListener("click", ()=>{
