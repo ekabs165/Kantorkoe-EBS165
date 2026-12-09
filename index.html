@@ -169,7 +169,7 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
 dialog input{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);margin:8px 0}
 dialog p{font-size:13px;color:var(--text-2)}
 .loading{padding:40px 0;text-align:center;color:var(--text-2)}
-/* Tema Butter Yellow 65% · Charcoal 25% · Goldenrod 10% */
+/* Tema Butter Yellow #FFFACD 55% · Charcoal Grey #36454F 35% · Goldenrod #DAA520 10% */
 header.top{background:var(--head-bg);color:var(--head-text);padding:18px 20px;border-radius:var(--radius);align-items:center}
 header.top .sub{color:var(--head-text-2)}
 .brand{display:flex;align-items:center;gap:14px}
@@ -321,7 +321,7 @@ svg.rose{width:330px;max-width:100%;height:auto}
 .rose-wrap .hint{margin:2px 0 0;text-align:left}
 @media print{svg.rose{width:280px}.rose-wrap .hint{display:block!important}}
 /* ---- Grafik pie Bidang ---- */
-:root{--pie-1:#DAA520;--pie-2:#36454F;--pie-3:#5B8A72;--pie-4:#B5603F;--pie-5:#6F7FA8;--pie-6:#8E6C8A}
+:root{--pie-1:#DAA520;--pie-2:#36454F;--pie-3:#E9C45A;--pie-4:#6B7D88;--pie-5:#8C6A12;--pie-6:#A3B1B9}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--pie-2:#A9BCC9}}
 :root[data-theme="dark"]{--pie-2:#A9BCC9}
 .pie-wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-bottom:6px}
@@ -417,6 +417,51 @@ dialog.lap-dlg{max-width:min(1500px,calc(100% - 24px));width:calc(100% - 24px);m
   .brow .nm{-webkit-line-clamp:unset;display:block}
   details.dq>*{display:block}
   .sec-break{break-before:page}
+}
+/* ==== Komposisi palet 55 · 35 · 10 (mode terang) ====
+   Butter Yellow #FFFACD ±55%  : kartu, panel, isi tabel
+   Charcoal Grey #36454F ±35%  : latar halaman, pita judul, kepala tabel, teks
+   Goldenrod     #DAA520 ±10%  : aksen (tombol aktif, garis KPI, batang capaian) */
+:root{
+  --r1:#DAA520;--r2:#36454F;--r3:#E9C45A;--r4:#6B7D88;--r5:#B8860B;--r6:#A3B1B9;
+  --r7:#8C6A12;--r8:#4F5D66;--r9:#F0D27A;--r10:#8797A1;--r11:#C99A2E;--r12:#2E3B44}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--r2:#A9BCC9;--r8:#7E8C97;--r12:#D6DEE3}}
+:root[data-theme="dark"]{--r2:#A9BCC9;--r8:#7E8C97;--r12:#D6DEE3}
+@media screen and (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --page:#36454F;--page-text:#E9E3B8;
+  --glass:rgba(255,250,205,.97);--glass-2:rgba(255,253,231,.75);--glass-line:rgba(255,250,205,.55);
+  --glass-head:#2E3B44;--glass-shadow:0 10px 30px rgba(15,22,27,.35),inset 0 1px 0 rgba(255,255,255,.7);
+  --blob-a:rgba(218,165,32,.20);--blob-b:rgba(20,28,34,.45);--blob-c:rgba(107,125,136,.35);
+  --panel-dk:#2E3B44;--panel-dk-line:rgba(255,250,205,.14);--panel-dk-text:#FFFACD;--panel-dk-text-2:#E9E3B8;--panel-dk-text-3:#C9C6A6}}
+@media screen{:root[data-theme="light"]{
+  --page:#36454F;--page-text:#E9E3B8;
+  --glass:rgba(255,250,205,.97);--glass-2:rgba(255,253,231,.75);--glass-line:rgba(255,250,205,.55);
+  --glass-head:#2E3B44;--glass-shadow:0 10px 30px rgba(15,22,27,.35),inset 0 1px 0 rgba(255,255,255,.7);
+  --blob-a:rgba(218,165,32,.20);--blob-b:rgba(20,28,34,.45);--blob-c:rgba(107,125,136,.35);
+  --panel-dk:#2E3B44;--panel-dk-line:rgba(255,250,205,.14);--panel-dk-text:#FFFACD;--panel-dk-text-2:#E9E3B8;--panel-dk-text-3:#C9C6A6}}
+@media screen{
+  body{background:
+    radial-gradient(42vw 42vw at 8% 6%,var(--blob-a),transparent 70%),
+    radial-gradient(38vw 38vw at 95% 22%,var(--blob-b),transparent 70%),
+    radial-gradient(46vw 46vw at 70% 96%,var(--blob-c),transparent 70%),
+    var(--page,var(--bg));background-attachment:fixed}
+  .card,.kpi,.filters,dialog{background:var(--glass)}
+  header.top{background:var(--glass-head);border:1px solid rgba(218,165,32,.45);border-bottom:3px solid var(--accent)}
+  .wrap > footer,#app > .loading{color:var(--page-text,var(--text-3))}
+  #login::before{background:
+    radial-gradient(40vw 40vw at 20% 20%,var(--blob-a),transparent 70%),
+    radial-gradient(40vw 40vw at 80% 80%,var(--blob-c),transparent 70%),var(--page,var(--bg))}
+  #login:not([hidden]){background:var(--page,var(--bg))}
+  @supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#login:not([hidden]){background:transparent}}
+  #login .box{background:var(--glass)}
+  /* Panel Charcoal: bilah filter & kartu KPI */
+  .filters,.kpi{background:var(--panel-dk,var(--glass));border-color:var(--panel-dk-line,var(--glass-line))}
+  .filters label,.kpi .lbl{color:var(--panel-dk-text-2,var(--text-2))}
+  .kpi .val{color:var(--panel-dk-text,var(--text))}
+  .kpi .det{color:var(--panel-dk-text-3,var(--text-3))}
+  .kpi .bar{background:var(--panel-dk-line,var(--track))}
+  .filters select{background:var(--surface);color:var(--text)}
+  .filters .btn{background:var(--accent);border-color:var(--accent);color:#36454F;font-weight:600}
 }
 </style>
 </head>
@@ -877,7 +922,7 @@ function cardJenis(){
   </section>`;
 }
 /* ---- Rose chart (Nightingale): sudut sama, jari-jari ~ akar nilai ---- */
-const ROSE_WARNA = ["#DAA520","#E8833A","#D1495B","#A23B72","#7B4FA3","#4F6BC4","#2F8FC2","#1F9E89","#4CAF50","#9BBF30","#C99A2E","#7E8C97"];
+const ROSE_WARNA = Array.from({length:12},(_,i)=>"var(--r"+(i+1)+")"); /* warna turunan palet Butter Yellow · Charcoal · Goldenrod, lihat CSS --r1..--r12 */
 function roseJenis(G){
   const items = G.filter(g=>g.pagu>0 || g.real>0);
   if (!items.length) return "";
