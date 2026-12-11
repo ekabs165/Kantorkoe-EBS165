@@ -1709,7 +1709,29 @@ window.addEventListener("afterprint", ()=>{
   if (judulAsli !== null){ document.title = judulAsli; judulAsli = null; }
 });
 
-muat();
+/* ---------- Link khusus (mis. untuk pimpinan): masuk otomatis tanpa mengetik kode ----------
+   Format: https://ekabs165.github.io/Kantorkoe-EBS165/#akses=KODE_AKSES
+   Kode diletakkan setelah tanda # agar tidak terkirim ke server mana pun, lalu langsung
+   dihapus dari bilah alamat setelah dibaca. Mencabut akses = ganti/hapus kode itu di sheet kode akses. */
+async function masukLewatLink(){
+  const m = /(?:^#|&)akses=([^&]*)/.exec(location.hash || "");
+  if (!m || !modeLogin()) return false;
+  let kode = ""; try { kode = decodeURIComponent(m[1]).trim(); } catch(e){ kode = m[1].trim(); }
+  try { history.replaceState(null, "", location.pathname + location.search); } catch(e){}
+  if (!kode) return false;
+  setStatus("", "Masuk otomatis…");
+  try {
+    const r = await panggilGas({aksi:"login", kode});
+    if (!r || !r.ok){ hapusToken(); tampilLogin("Link akses ini tidak berlaku lagi. " + ((r && r.pesan) || "")); return true; }
+    simpanToken(r.token, true);
+    loginEl.hidden = true;
+    terapkanPengguna(r.pengguna);
+    await muat();
+  } catch(e){ tampilLogin(e.message || String(e)); }
+  return true;
+}
+
+masukLewatLink().then(ok => { if (!ok) muat(); });
 if (PENGATURAN.MUAT_ULANG_MENIT > 0){
   setInterval(()=>{ if ((modeLogin() ? (ambilToken() && st.data) : sumberAktif()) && document.visibilityState === "visible") muat(); }, PENGATURAN.MUAT_ULANG_MENIT*60000);
 }
